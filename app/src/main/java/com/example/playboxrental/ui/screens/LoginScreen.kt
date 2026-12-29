@@ -1,4 +1,3 @@
-
 package com.example.playboxrental.ui.screens
 
 import android.widget.Toast
@@ -13,44 +12,53 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.playboxrental.ui.theme.PlayboxRentalTheme
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit
-
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onLoginClick: (email: String, password: String) -> Unit = { _, _ -> },
+    onRegisterClick: () -> Unit = {},
+    onClearError: () -> Unit = {}
 ) {
-
     val context = LocalContext.current
 
     val navyDark = Color(0xFF061638)
     val navyBlue = Color(0xFF123B83)
-    val lightBlue = Color(0xFF2874D0)
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    LaunchedEffect(errorMessage) {
+        if (!errorMessage.isNullOrBlank()) {
+            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+            onClearError()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Spacer(modifier = Modifier.height(65.dp))
+        Spacer(modifier = Modifier.height(60.dp))
 
         // Logo dan identitas aplikasi
         Text(
@@ -121,6 +129,7 @@ fun LoginScreen(
                     Text("Masukkan email kamu")
                 },
                 singleLine = true,
+                enabled = !isLoading,
                 shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
@@ -128,16 +137,12 @@ fun LoginScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color(0xFF2874D0),
                     unfocusedBorderColor = Color(0xFFB8C7DC),
-
                     focusedContainerColor = Color(0xFFF0F5FC),
                     unfocusedContainerColor = Color(0xFFF0F5FC),
-
                     focusedTextColor = Color(0xFF061638),
                     unfocusedTextColor = Color(0xFF061638),
-
                     focusedPlaceholderColor = Color(0xFF8996A8),
                     unfocusedPlaceholderColor = Color(0xFF8996A8),
-
                     cursorColor = Color(0xFF2874D0)
                 )
             )
@@ -166,6 +171,7 @@ fun LoginScreen(
                     Text("Masukkan password")
                 },
                 singleLine = true,
+                enabled = !isLoading,
                 shape = RoundedCornerShape(14.dp),
                 visualTransformation = if (passwordVisible) {
                     VisualTransformation.None
@@ -231,22 +237,41 @@ fun LoginScreen(
         // Tombol login
         Button(
             onClick = {
-                onLoginClick()
+                if (email.isBlank() || password.isBlank()) {
+                    Toast.makeText(
+                        context,
+                        "Email dan password wajib diisi",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    onLoginClick(email.trim(), password)
+                }
             },
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(55.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = navyDark,
-                contentColor = Color.White
+                contentColor = Color.White,
+                disabledContainerColor = navyDark.copy(alpha = 0.6f),
+                disabledContentColor = Color.White
             )
         ) {
-            Text(
-                text = "Masuk",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(22.dp)
+                )
+            } else {
+                Text(
+                    text = "Masuk",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -340,9 +365,6 @@ fun LoginScreen(
 @Composable
 fun LoginScreenPreview() {
     PlayboxRentalTheme {
-        LoginScreen(
-            onLoginClick = {},
-            onRegisterClick = {}
-        )
+        LoginScreen()
     }
 }
