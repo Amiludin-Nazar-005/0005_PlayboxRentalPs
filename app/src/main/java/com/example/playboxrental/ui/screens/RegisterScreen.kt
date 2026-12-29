@@ -1,4 +1,3 @@
-
 package com.example.playboxrental.ui.screens
 
 import android.widget.Toast
@@ -18,18 +17,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.playboxrental.ui.theme.PlayboxRentalTheme
-import androidx.compose.ui.text.style.TextAlign
-
 
 @Composable
 fun RegisterScreen(
-    onLoginClick: () -> Unit
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onLoginClick: () -> Unit = {},
+    onRegisterSubmit: (nama: String, email: String, noTelepon: String, password: String) -> Unit = { _, _, _, _ -> },
+    onClearError: () -> Unit = {}
 ) {
-
     val context = LocalContext.current
 
     val navyDark = Color(0xFF061638)
@@ -44,16 +45,26 @@ fun RegisterScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var konfirmasiVisible by remember { mutableStateOf(false) }
 
+    LaunchedEffect(errorMessage) {
+        if (!errorMessage.isNullOrBlank()) {
+            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+            onClearError()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Tombol kembali
         Row(
@@ -108,7 +119,8 @@ fun RegisterScreen(
             label = "Nama Lengkap",
             value = nama,
             onValueChange = { nama = it },
-            placeholder = "Masukkan nama lengkap"
+            placeholder = "Masukkan nama lengkap",
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(17.dp))
@@ -119,7 +131,8 @@ fun RegisterScreen(
             value = email,
             onValueChange = { email = it },
             placeholder = "Masukkan email",
-            keyboardType = KeyboardType.Email
+            keyboardType = KeyboardType.Email,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(17.dp))
@@ -128,9 +141,12 @@ fun RegisterScreen(
         RegisterTextField(
             label = "Nomor Telepon",
             value = noTelepon,
-            onValueChange = { noTelepon = it },
+            onValueChange = { input ->
+                noTelepon = input.filter { it.isDigit() }
+            },
             placeholder = "Masukkan nomor telepon",
-            keyboardType = KeyboardType.Phone
+            keyboardType = KeyboardType.Phone,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(17.dp))
@@ -140,12 +156,13 @@ fun RegisterScreen(
             label = "Password",
             value = password,
             onValueChange = { password = it },
-            placeholder = "Buat password",
+            placeholder = "Minimal 8 karakter",
             isPassword = true,
             passwordVisible = passwordVisible,
             onTogglePassword = {
                 passwordVisible = !passwordVisible
-            }
+            },
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(17.dp))
@@ -160,7 +177,8 @@ fun RegisterScreen(
             passwordVisible = konfirmasiVisible,
             onTogglePassword = {
                 konfirmasiVisible = !konfirmasiVisible
-            }
+            },
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -170,13 +188,21 @@ fun RegisterScreen(
             onClick = {
                 when {
                     nama.isBlank() ||
-                            email.isBlank() ||
-                            noTelepon.isBlank() ||
-                            password.isBlank() ||
-                            konfirmasiPassword.isBlank() -> {
+                        email.isBlank() ||
+                        noTelepon.isBlank() ||
+                        password.isBlank() ||
+                        konfirmasiPassword.isBlank() -> {
                         Toast.makeText(
                             context,
                             "Semua kolom harus diisi",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+
+                    password.length < 8 -> {
+                        Toast.makeText(
+                            context,
+                            "Password minimal 8 karakter",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -190,29 +216,36 @@ fun RegisterScreen(
                     }
 
                     else -> {
-                        Toast.makeText(
-                            context,
-                            "Pendaftaran belum dihubungkan ke backend",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        onRegisterSubmit(nama.trim(), email.trim(), noTelepon.trim(), password)
                     }
                 }
             },
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(55.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = navyDark,
-                contentColor = Color.White
+                contentColor = Color.White,
+                disabledContainerColor = navyDark.copy(alpha = 0.6f),
+                disabledContentColor = Color.White
             )
         ) {
-            Text(
-                text = "Daftar Sekarang",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(22.dp)
+                )
+            } else {
+                Text(
+                    text = "Daftar Sekarang",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(22.dp))
@@ -252,7 +285,8 @@ fun RegisterTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
-    onTogglePassword: (() -> Unit)? = null
+    onTogglePassword: (() -> Unit)? = null,
+    enabled: Boolean = true
 ) {
     val navyBlue = Color(0xFF123B83)
 
@@ -272,6 +306,7 @@ fun RegisterTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
             placeholder = {
                 Text(
                     text = placeholder,
@@ -287,9 +322,7 @@ fun RegisterTextField(
                     keyboardType
                 }
             ),
-            visualTransformation = if (
-                isPassword && !passwordVisible
-            ) {
+            visualTransformation = if (isPassword && !passwordVisible) {
                 PasswordVisualTransformation()
             } else {
                 VisualTransformation.None
@@ -302,11 +335,7 @@ fun RegisterTextField(
                         }
                     ) {
                         Text(
-                            text = if (passwordVisible) {
-                                "Sembunyi"
-                            } else {
-                                "Lihat"
-                            },
+                            text = if (passwordVisible) "Sembunyi" else "Lihat",
                             fontSize = 11.sp,
                             color = navyBlue
                         )
@@ -318,16 +347,12 @@ fun RegisterTextField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color(0xFF2874D0),
                 unfocusedBorderColor = Color(0xFFB8C7DC),
-
                 focusedContainerColor = Color(0xFFF0F5FC),
                 unfocusedContainerColor = Color(0xFFF0F5FC),
-
                 focusedTextColor = Color(0xFF061638),
                 unfocusedTextColor = Color(0xFF061638),
-
                 focusedPlaceholderColor = Color(0xFF8996A8),
                 unfocusedPlaceholderColor = Color(0xFF8996A8),
-
                 cursorColor = Color(0xFF2874D0)
             )
         )
@@ -338,8 +363,6 @@ fun RegisterTextField(
 @Composable
 fun RegisterScreenPreview() {
     PlayboxRentalTheme {
-        RegisterScreen(
-            onLoginClick = {}
-        )
+        RegisterScreen()
     }
 }
