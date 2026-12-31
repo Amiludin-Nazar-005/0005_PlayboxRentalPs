@@ -1,12 +1,17 @@
 package com.example.playboxrental.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +37,13 @@ fun HistoryScreen(
     onExplorePackages: () -> Unit = {},
     onNavigateBottom: (String) -> Unit = {}
 ) {
+    val navy800 = Color(0xFF10254A)
+    val accentBlue = Color(0xFF2874D0)
+    val bg = Color(0xFFF6F8FB)
+    val border = Color(0xFFE6ECF3)
+    val textPrimary = Color(0xFF0F172A)
+    val textSecondary = Color(0xFF64748B)
+
     LaunchedEffect(Unit) {
         onRefresh()
     }
@@ -39,55 +51,55 @@ fun HistoryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F7FC))
+            .background(bg)
             .statusBarsPadding()
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // HEADER
+        // Minimal top bar
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .background(
-                    Color(0xFF10254A),
-                    RoundedCornerShape(24.dp)
-                )
-                .padding(22.dp)
+                .background(Color.White)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Riwayat Pesanan",
-                        fontSize = 23.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = textPrimary
                     )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
                     Text(
-                        text = "Pantau status penyewaan PlayStation kamu.",
-                        fontSize = 13.sp,
-                        color = Color(0xFFD5E0F2)
+                        text = "${rentals.size} pesanan tercatat",
+                        fontSize = 12.sp,
+                        color = textSecondary
                     )
                 }
-
-                IconButton(onClick = onRefresh) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Muat ulang",
-                        tint = Color.White
-                    )
+                Surface(
+                    onClick = onRefresh,
+                    shape = RoundedCornerShape(10.dp),
+                    color = bg,
+                    border = BorderStroke(1.dp, border),
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Muat ulang",
+                            tint = textPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
+            HorizontalDivider(color = border, thickness = 1.dp)
         }
 
-        // KONTEN RIWAYAT
+        // Content
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -99,13 +111,9 @@ fun HistoryScreen(
                         modifier = Modifier.align(Alignment.Center),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        CircularProgressIndicator(color = Color(0xFF2874D0))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Memuat riwayat pesanan...",
-                            fontSize = 13.sp,
-                            color = Color.Gray
-                        )
+                        CircularProgressIndicator(color = accentBlue, strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text("Memuat riwayat pesanan...", fontSize = 13.sp, color = textSecondary)
                     }
                 }
 
@@ -116,19 +124,13 @@ fun HistoryScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = errorMessage,
-                            fontSize = 13.sp,
-                            color = Color.Gray,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(errorMessage, fontSize = 13.sp, color = textSecondary, textAlign = TextAlign.Center)
+                        Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = onRefresh,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2874D0)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = navy800),
+                            shape = RoundedCornerShape(10.dp),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
                         ) {
                             Text("Coba Lagi", color = Color.White)
                         }
@@ -142,30 +144,36 @@ fun HistoryScreen(
                             .padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = "🎮", fontSize = 52.sp)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Belum Ada Pesanan",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF10254A)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .background(Color(0xFFEEF4FC), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.SportsEsports,
+                                contentDescription = null,
+                                tint = Color(0xFF123B83),
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text("Belum Ada Pesanan", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = textPrimary)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Yuk pilih paket PlayStation favoritmu dan mulai bermain!",
+                            text = "Pilih paket PlayStation favoritmu untuk mulai menyewa.",
                             fontSize = 13.sp,
-                            color = Color.Gray,
+                            color = textSecondary,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         Button(
                             onClick = onExplorePackages,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2874D0)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = navy800),
+                            shape = RoundedCornerShape(10.dp),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
                         ) {
-                            Text("Jelajahi Paket", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("Jelajahi Paket", color = Color.White, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -174,7 +182,7 @@ fun HistoryScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(rentals, key = { it.idRental }) { rental ->
                             RentalHistoryCard(rental = rental)
@@ -193,80 +201,83 @@ fun HistoryScreen(
 
 @Composable
 private fun RentalHistoryCard(rental: RentalData) {
-    val (badgeBg, badgeText) = statusBadgeColors(rental.statusPesanan)
+    val (badgeText, badgeBg) = historyBadgeColors(rental.statusPesanan)
+    val textPrimary = Color(0xFF0F172A)
+    val textSecondary = Color(0xFF64748B)
 
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, Color(0xFFE6ECF3))
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Pesanan #${rental.idRental}",
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF10254A)
+                        color = textPrimary
                     )
                     Text(
                         text = formatDisplayDateTime(rental.tanggalPemesanan),
                         fontSize = 11.sp,
-                        color = Color.Gray
+                        color = textSecondary
                     )
                 }
 
-                Surface(
-                    color = badgeBg,
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = formatStatusLabel(rental.statusPesanan),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = badgeText,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
+                Surface(color = badgeBg, shape = RoundedCornerShape(999.dp)) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(modifier = Modifier.size(6.dp).background(badgeText, CircleShape))
+                        Text(
+                            text = formatStatusLabel(rental.statusPesanan),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = badgeText
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = Color(0xFFE5EAF2))
-            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = Color(0xFFEDF1F7))
+            Spacer(modifier = Modifier.height(10.dp))
 
             rental.detail.forEachIndexed { index, item ->
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = item.namaPaket,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF10254A)
+                        text = "${item.namaPaket} · ${item.kodeUnit}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = textPrimary
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "${item.namaPs} • Unit: ${item.kodeUnit} • ${item.durasiJam} Jam",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "${formatDisplayDateTime(item.tanggalMulaiSewa)} — ${formatDisplayDateTime(item.tanggalSelesaiSewa)}",
-                        fontSize = 12.sp,
-                        color = Color(0xFF334155)
-                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Schedule, null, tint = textSecondary, modifier = Modifier.size(13.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "${formatDisplayDateTime(item.tanggalMulaiSewa)} (${item.durasiJam} jam)",
+                            fontSize = 12.sp,
+                            color = textSecondary
+                        )
+                    }
                 }
                 if (index < rental.detail.lastIndex) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = Color(0xFFE5EAF2))
+            HorizontalDivider(color = Color(0xFFEDF1F7))
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -274,46 +285,36 @@ private fun RentalHistoryCard(rental: RentalData) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = "Pengiriman",
-                        fontSize = 11.sp,
-                        color = Color.Gray
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.LocalShipping, null, tint = Color(0xFF123B83), modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = formatStatusLabel(rental.statusPengiriman),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF10254A)
+                        color = Color(0xFF123B83)
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "Total Harga",
-                        fontSize = 11.sp,
-                        color = Color.Gray
-                    )
-                    Text(
-                        text = formatRupiah(rental.totalHarga),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2874D0)
-                    )
-                }
+                Text(
+                    text = formatRupiah(rental.totalHarga),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF2874D0)
+                )
             }
         }
     }
 }
 
-private fun statusBadgeColors(status: String): Pair<Color, Color> {
+private fun historyBadgeColors(status: String): Pair<Color, Color> {
     return when (status.lowercase()) {
-        "menunggu_konfirmasi" -> Color(0xFFFEF3C7) to Color(0xFF92400E)
-        "menunggu_pembayaran" -> Color(0xFFFFEDD5) to Color(0xFF9A3412)
-        "diproses" -> Color(0xFFE0F2FE) to Color(0xFF075985)
-        "berlangsung" -> Color(0xFFDBEAFE) to Color(0xFF1E40AF)
-        "selesai" -> Color(0xFFDCFCE7) to Color(0xFF166534)
-        "dibatalkan" -> Color(0xFFFEE2E2) to Color(0xFF991B1B)
-        else -> Color(0xFFEAF1FC) to Color(0xFF10254A)
+        "menunggu_konfirmasi" -> Color(0xFFB45309) to Color(0xFFFEF3C7)
+        "menunggu_pembayaran" -> Color(0xFFC2410C) to Color(0xFFFFEDD5)
+        "diproses" -> Color(0xFF0369A1) to Color(0xFFE0F2FE)
+        "berlangsung" -> Color(0xFF1D4ED8) to Color(0xFFDBEAFE)
+        "selesai" -> Color(0xFF15803D) to Color(0xFFECFDF5)
+        "ditolak", "dibatalkan" -> Color(0xFFDC2626) to Color(0xFFFEF2F2)
+        else -> Color(0xFF123B83) to Color(0xFFEEF4FC)
     }
 }
