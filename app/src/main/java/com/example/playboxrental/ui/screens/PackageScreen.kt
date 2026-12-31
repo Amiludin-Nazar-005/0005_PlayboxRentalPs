@@ -1,10 +1,17 @@
 package com.example.playboxrental.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.playboxrental.data.model.PackageItem
 import com.example.playboxrental.ui.components.BottomNavigationBar
 import com.example.playboxrental.util.formatRupiah
+import com.example.playboxrental.util.formatStatusLabel
 
 @Composable
 fun PackageScreen(
@@ -31,6 +39,13 @@ fun PackageScreen(
     onPackageClick: (Int) -> Unit = {},
     onNavigateBottom: (String) -> Unit = {}
 ) {
+    val navy800 = Color(0xFF10254A)
+    val accentBlue = Color(0xFF2874D0)
+    val bg = Color(0xFFF6F8FB)
+    val border = Color(0xFFE6ECF3)
+    val textPrimary = Color(0xFF0F172A)
+    val textSecondary = Color(0xFF64748B)
+
     val consoleFilters = remember(packages) {
         listOf("Semua") + packages.map { it.namaPs }.distinct()
     }
@@ -47,75 +62,83 @@ fun PackageScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F7FC))
+            .background(bg)
             .statusBarsPadding()
     ) {
-
-        // HEADER PAKET
-        Spacer(modifier = Modifier.height(12.dp))
-
+        // Minimal top bar
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .background(
-                    color = Color(0xFF10254A),
-                    shape = RoundedCornerShape(24.dp)
-                )
-                .padding(
-                    horizontal = 24.dp,
-                    vertical = 24.dp
-                )
+                .background(Color.White)
         ) {
-            Text(
-                text = "Pilih Paket Rental",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = "Temukan paket PlayStation yang sesuai untukmu.",
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
-                color = Color(0xFFD5E0F2)
-            )
-        }
-
-        // Filter konsol bila data tersedia
-        if (consoleFilters.size > 1) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                consoleFilters.forEach { filter ->
-                    val selected = filter == selectedFilter
-                    FilterChip(
-                        selected = selected,
-                        onClick = { selectedFilter = filter },
-                        label = {
-                            Text(
-                                text = filter,
-                                fontSize = 12.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF2874D0),
-                            selectedLabelColor = Color.White,
-                            containerColor = Color.White,
-                            labelColor = Color(0xFF10254A)
-                        )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Paket Rental",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = textPrimary
+                    )
+                    Text(
+                        text = "${filteredPackages.size} paket tersedia",
+                        fontSize = 12.sp,
+                        color = textSecondary
                     )
                 }
+                Surface(
+                    onClick = onRetry,
+                    shape = RoundedCornerShape(10.dp),
+                    color = bg,
+                    border = BorderStroke(1.dp, border),
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Muat ulang",
+                            tint = textPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
+
+            if (consoleFilters.size > 1) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    consoleFilters.forEach { filter ->
+                        val selected = filter == selectedFilter
+                        Surface(
+                            onClick = { selectedFilter = filter },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (selected) navy800 else bg,
+                            border = BorderStroke(1.dp, if (selected) navy800 else border)
+                        ) {
+                            Text(
+                                text = filter.replace("PlayStation ", "PS"),
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (selected) Color.White else textPrimary,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = border, thickness = 1.dp)
         }
 
-        // KONTEN DAFTAR PAKET
+        // Content
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -127,13 +150,9 @@ fun PackageScreen(
                         modifier = Modifier.align(Alignment.Center),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        CircularProgressIndicator(color = Color(0xFF2874D0))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Memuat paket rental...",
-                            color = Color.Gray,
-                            fontSize = 13.sp
-                        )
+                        CircularProgressIndicator(color = accentBlue, strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text("Memuat paket rental...", color = textSecondary, fontSize = 13.sp)
                     }
                 }
 
@@ -144,19 +163,13 @@ fun PackageScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = errorMessage,
-                            color = Color.Gray,
-                            fontSize = 13.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(errorMessage, color = textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+                        Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = onRetry,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2874D0)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = navy800),
+                            shape = RoundedCornerShape(10.dp),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp)
                         ) {
                             Text("Muat Ulang", color = Color.White)
                         }
@@ -170,14 +183,10 @@ fun PackageScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = "Belum ada paket rental tersedia.",
-                            color = Color.Gray,
-                            fontSize = 14.sp
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Text("Belum ada paket rental tersedia.", color = textSecondary, fontSize = 14.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
                         TextButton(onClick = onRetry) {
-                            Text("Muat Ulang", color = Color(0xFF2874D0))
+                            Text("Muat Ulang", color = accentBlue, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -186,22 +195,17 @@ fun PackageScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(filteredPackages, key = { it.idPackage }) { paket ->
-                            Card(
+                            Surface(
+                                onClick = { onPackageClick(paket.idPackage) },
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.White
-                                ),
-                                elevation = CardDefaults.cardElevation(
-                                    defaultElevation = 3.dp
-                                )
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color.White,
+                                border = BorderStroke(1.dp, border)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(18.dp)
-                                ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -209,24 +213,21 @@ fun PackageScreen(
                                     ) {
                                         Text(
                                             text = paket.namaPaket,
-                                            fontSize = 19.sp,
+                                            fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF10254A),
+                                            color = textPrimary,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Surface(
-                                            color = Color(0xFFEAF1FC),
+                                            color = Color(0xFFEEF4FC),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
-                                                text = paket.namaPs,
+                                                text = paket.namaPs.replace("PlayStation ", "PS"),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = Color(0xFF2874D0),
-                                                modifier = Modifier.padding(
-                                                    horizontal = 8.dp,
-                                                    vertical = 4.dp
-                                                )
+                                                color = Color(0xFF123B83),
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                                             )
                                         }
                                     }
@@ -236,66 +237,71 @@ fun PackageScreen(
                                     Text(
                                         text = paket.deskripsi?.takeIf { it.isNotBlank() }
                                             ?: "Paket rental ${paket.namaPs}",
-                                        fontSize = 13.sp,
-                                        color = Color.Gray
+                                        fontSize = 12.sp,
+                                        color = textSecondary
                                     )
 
-                                    Spacer(modifier = Modifier.height(14.dp))
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Schedule,
+                                                contentDescription = null,
+                                                tint = textSecondary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = "${paket.durasiJam} jam",
+                                                fontSize = 12.sp,
+                                                color = textSecondary
+                                            )
+                                        }
+                                        if (!paket.jenisLayanan.isNullOrBlank()) {
+                                            Text("•", color = Color(0xFFCBD5E1))
+                                            Text(
+                                                text = formatStatusLabel(paket.jenisLayanan),
+                                                fontSize = 12.sp,
+                                                color = textSecondary
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    HorizontalDivider(color = Color(0xFFEDF1F7))
+                                    Spacer(modifier = Modifier.height(10.dp))
 
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column {
-                                            Text(
-                                                text = "Durasi",
-                                                fontSize = 12.sp,
-                                                color = Color.Gray
-                                            )
-
-                                            Text(
-                                                text = "${paket.durasiJam} Jam",
-                                                fontWeight = FontWeight.Medium,
-                                                color = Color(0xFF10254A)
-                                            )
-                                        }
-
-                                        Column(
-                                            horizontalAlignment = Alignment.End
+                                        Text(
+                                            text = formatRupiah(paket.harga),
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accentBlue
+                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "Harga",
+                                                text = "Detail",
                                                 fontSize = 12.sp,
-                                                color = Color.Gray
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = navy800
                                             )
-
-                                            Text(
-                                                text = formatRupiah(paket.harga),
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF2874D0)
+                                            Icon(
+                                                imageVector = Icons.Default.ChevronRight,
+                                                contentDescription = null,
+                                                tint = navy800,
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(16.dp))
-
-                                    Button(
-                                        onClick = {
-                                            onPackageClick(paket.idPackage)
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF2874D0),
-                                            contentColor = Color.White
-                                        )
-                                    ) {
-                                        Text(
-                                            text = "Lihat Detail Paket",
-                                            color = Color.White
-                                        )
                                     }
                                 }
                             }
