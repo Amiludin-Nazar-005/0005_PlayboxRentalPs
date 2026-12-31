@@ -80,9 +80,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadGamesForConsole(idConsole: Int) {
-        if (_uiState.value.gamesByConsole.containsKey(idConsole)) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingGames = true) }
+            val hasCache = _uiState.value.gamesByConsole.containsKey(idConsole)
+            if (!hasCache) {
+                _uiState.update { it.copy(isLoadingGames = true) }
+            }
             try {
                 val response = apiService.getGamesByConsole(idConsole)
                 if (response.isSuccessful) {
@@ -100,6 +102,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(isLoadingGames = false) }
             }
         }
+    }
+
+    fun clearGamesCache() {
+        _uiState.update { it.copy(gamesByConsole = emptyMap()) }
     }
 
     fun loadUnits() {
