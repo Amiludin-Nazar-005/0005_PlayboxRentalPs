@@ -179,13 +179,20 @@ fun AppNavigation(
                     adminViewModel.deletePackage(id)
                 },
                 onCreateGame = { req, done ->
-                    adminViewModel.createGame(req, done)
+                    adminViewModel.createGame(req) {
+                        homeViewModel.clearGamesCache()
+                        done()
+                    }
                 },
                 onUpdateGame = { id, req, done ->
-                    adminViewModel.updateGame(id, req, done)
+                    adminViewModel.updateGame(id, req) {
+                        homeViewModel.clearGamesCache()
+                        done()
+                    }
                 },
                 onDeleteGame = { id ->
                     adminViewModel.deleteGame(id)
+                    homeViewModel.clearGamesCache()
                 },
                 onUpdateRentalStatus = { id, statusPesanan, statusPengiriman, done ->
                     adminViewModel.updateRentalStatus(id, statusPesanan, statusPengiriman, done)
