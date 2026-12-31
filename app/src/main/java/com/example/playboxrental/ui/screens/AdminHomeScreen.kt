@@ -61,6 +61,7 @@ import com.example.playboxrental.data.model.PackageRequest
 import com.example.playboxrental.data.model.RentalData
 import com.example.playboxrental.data.model.UnitRequest
 import com.example.playboxrental.data.model.UserData
+import com.example.playboxrental.ui.components.GameThumbnail
 import com.example.playboxrental.util.formatDisplayDateTime
 import com.example.playboxrental.util.formatRupiah
 import com.example.playboxrental.util.formatStatusLabel
@@ -1375,14 +1376,14 @@ private fun AdminGamesContent(
                                     modifier = Modifier.padding(14.dp),
                                     verticalAlignment = Alignment.Top
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .background(SoftBlueBg, RoundedCornerShape(12.dp)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Outlined.SportsEsports, null, tint = BrandBlue, modifier = Modifier.size(20.dp))
-                                    }
+                                    GameThumbnail(
+                                        imageUrl = game.foto,
+                                        contentDescription = game.namaGame,
+                                        size = 46.dp,
+                                        cornerRadius = 12.dp,
+                                        placeholderBg = SoftBlueBg,
+                                        placeholderTint = BrandBlue
+                                    )
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
@@ -1828,7 +1829,13 @@ private fun GameFormDialog(
                 MinimalFormField(namaGame, { namaGame = it }, "Nama Game")
                 MinimalFormField(genre, { genre = it }, "Genre (cth: Sports, Action)")
                 MinimalFormField(deskripsi, { deskripsi = it }, "Deskripsi (opsional)", singleLine = false)
-                MinimalFormField(foto, { foto = it }, "URL / Nama File Foto (opsional)")
+                MinimalFormField(foto, { foto = it }, "URL Gambar Langsung (opsional)")
+                Text(
+                    text = "Gunakan link langsung file gambar (akhiran .jpg / .png / .webp), bukan link halaman web.",
+                    fontSize = 11.sp,
+                    color = TextSecondary,
+                    lineHeight = 15.sp
+                )
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Tersedia di Konsol", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
